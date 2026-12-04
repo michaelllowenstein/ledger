@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142b24">
+  <title>Ledger · Financial calculators</title>
+  <style>
+:root{color-scheme:light;--ink:#172a23;--muted:#52645b;--accent:#176146;--line:#d9e2dc;--paper:#fff;--wash:#f2f6f3;--soft:#e5f3ea;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--wash)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+button,input,textarea,select{font:inherit}
+button,select,summary{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid #537fdb;outline-offset:3px}
+.skip{position:absolute;left:12px;top:-100px;background:white;padding:10px;z-index:1}
+.skip:focus{top:10px}
+.shell{width:min(1380px,100% - 48px);margin-inline:auto}
+.top{background:#142b24;color:white}
+.top-inner{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{text-decoration:none;font-size:1.4rem;font-weight:750;letter-spacing:-.04em}
+.brand span{color:#a5e1be;margin-right:5px}
+.currency{display:flex;align-items:center;gap:10px;font-size:.84rem}
+.currency select{background:#203e34;color:white;border:1px solid #718b80;border-radius:6px;padding:5px 8px}
+.layout{display:grid;grid-template-columns:180px minmax(0,1fr);gap:34px;padding-block:36px 60px}
+nav{padding-top:12px}
+nav h2,#group{font-size:.73rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:750}
+nav h2{margin:0 0 6px 10px}
+nav ul{padding:0;margin:0 0 22px;list-style:none}
+nav a{display:block;text-decoration:none;padding:8px 10px;border-radius:7px;font-size:.94rem}
+nav a:hover,nav a[aria-current]{background:#dfede4;color:#174e37}
+nav a[aria-current]{font-weight:750}
+.intro{margin-bottom:24px}
+.intro p{color:var(--muted);margin:0}
+.intro h1{font-size:clamp(2rem,5vw,3.45rem);line-height:1.08;letter-spacing:-.06em;margin:6px 0 10px}
+.workspace{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr);gap:18px;align-items:start}
+.card{border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:22px;min-width:0}
+.card h2{font-size:1.16rem;margin:0 0 16px;letter-spacing:-.025em}
+#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:14px 12px}
+.field{display:flex;flex-direction:column;justify-content:end;gap:5px;font-size:.86rem;font-weight:600}
+.field:has(textarea){grid-column:1/-1}
+.control{display:flex;align-items:center;border:1px solid #aebfb5;border-radius:7px;min-width:0}
+.control:focus-within{outline:2px solid #537fdb}
+.control input,.control textarea{background:transparent;border:0;padding:9px 8px;color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.control :is(input,textarea):focus-visible{outline:0}
+.control textarea{resize:vertical}
+.unit{color:var(--muted);padding-right:8px;font-size:.73rem}
+.actions,.pagination,.schedule header{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.actions{margin-top:18px}
+button{padding:8px 13px;border:1px solid #aebfb5;background:white;color:var(--ink);border-radius:7px;font-weight:650;font-size:.85rem}
+button:hover:not(:disabled){background:var(--soft)}
+button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+button.primary:hover:not(:disabled){background:#104834}
+details{border-top:1px solid var(--line);margin-top:20px;padding-top:13px;font-size:.84rem;color:var(--muted)}
+details p{margin-bottom:0}
+#error{color:#a22c21;font-size:.86rem}
+#status{margin:0 0 10px;color:var(--muted);font-size:.82rem}
+#metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0}
+.metric{padding:11px;background:var(--wash);border-radius:8px;overflow-wrap:anywhere}
+.metric:first-child{background:var(--soft);grid-column:1/-1;padding:14px}
+.metric dt{color:var(--muted);font-size:.78rem}
+.metric dd{margin:4px 0 0;font-size:1.12rem;font-weight:750;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.metric:first-child dd{font-size:clamp(1.5rem,4vw,2.4rem)}
+figure{margin:18px 0 0}
+figcaption{font-size:.83rem;font-weight:740}
+canvas{display:block;width:100%;height:150px;margin-top:8px}
+#chart-labels{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.76rem;overflow-wrap:anywhere}
+.schedule{margin-top:18px}
+.schedule header{justify-content:space-between;margin-bottom:10px}
+.schedule header h2{margin:0}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.85rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 9px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{background:var(--wash);color:var(--muted)}
+.pagination{margin-top:12px;justify-content:flex-end;font-size:.8rem}
+@media(max-width:900px){.layout{grid-template-columns:1fr;gap:16px;padding-top:14px}nav{display:flex;gap:14px;overflow:auto;padding:8px 2px}nav ul{display:flex;margin:0;white-space:nowrap}nav h2{margin-bottom:2px}}
+@media(max-width:650px){.shell{width:calc(100% - 24px)}.workspace{grid-template-columns:1fr}.card{padding:16px}.top-inner{min-height:58px}}
+@media print{.top,nav,.inputs,.pagination,#export{display:none}.layout,.workspace{display:block}.card{break-inside:avoid}}
+</style>
+  <script type="module">
+const months = years => Math.round(years * 12);
+const buildResult = (metrics, columns, rows, series) => ({metrics, columns, rows, series});
+const moneyMetric = (label, value) => ({label, value, format: 'money'});
+const percent = (label, value) => ({label, value, format: 'percent'});
+const number = (label, value) => ({label, value, format: 'number'});
+const monthly = apr => apr / 1200;
+
+function loan({principal, apr, years, extra = 0, fees = 0}) {
+  const term = months(years);
+  const rate = monthly(apr);
+  const payment = rate ? principal * rate / -Math.expm1(-term * Math.log1p(rate)) : principal / term;
+  const rows = [];
+  let balance = principal;
+  let totalInterest = 0;
+  for (let month = 1; month <= term && balance > 0; month++) {
+    const interest = balance * rate;
+    const due = balance + interest;
+    const paid = month === term || due - payment - extra < 1e-8 ? due : payment + extra;
+    const reduction = paid - interest;
+    balance = Math.max(0, due - paid);
+    totalInterest += interest;
+    rows.push([month, paid + fees, reduction, interest, balance]);
+  }
+  return buildResult([
+    moneyMetric('Regular monthly outlay', payment + extra + fees),
+    moneyMetric('Total interest', totalInterest),
+    number('Months to payoff', rows.length),
+    moneyMetric('Total cash outlay', principal + totalInterest + rows.length * fees),
+    moneyMetric('Interest saved', extra ? Math.max(0, payment * term - principal - totalInterest) : 0)
+  ], ['Month', 'Outlay', 'Principal', 'Interest', 'Balance'], rows,
+  {label: 'Remaining balance', values: [principal, ...rows.map(row => row[4])]});
+}
+
+function mortgage({price, down, tax, insurance, hoa, ...terms}) {
+  if (down >= price) throw new Error('Enter a down payment below the purchase price.');
+  const output = loan({...terms, principal: price - down, fees: (tax + insurance) / 12 + hoa});
+  output.metrics.push(moneyMetric('Down payment', down));
+  output.metrics[3].label = 'Cash outlay after closing';
+  return output;
+}
+
+function project({initial, contribution, years, inflation = 0, growth = 0}, annualRate) {
+  const end = months(years);
+  const factor = Math.exp(Math.log1p(annualRate / 100) / 12);
+  const purchasingPower = Math.exp(Math.log1p(inflation / 100) / 12);
+  let balance = initial;
+  let paid = initial;
+  const rows = [[0, balance, paid, 0, balance]];
+  for (let month = 1; month <= end; month++) {
+    const deposit = contribution * (1 + growth / 100) ** Math.floor((month - 1) / 12);
+    balance = balance * factor + deposit;
+    paid += deposit;
+    rows.push([month, balance, paid, balance - paid, balance / purchasingPower ** month]);
+  }
+  return rows;
+}
+
+function investment(inputs) {
+  const rows = project(inputs, inputs.rate);
+  const [, balance, paid, gains, real] = rows.at(-1);
+  return buildResult([
+    moneyMetric('Projected balance', balance), moneyMetric('Total contributions', paid),
+    moneyMetric('Investment growth', gains), moneyMetric('Balance in today’s money', real)
+  ], ['Month', 'Balance', 'Contributions to date', 'Growth', 'Real balance'], rows,
+  {label: 'Projected balance', values: rows.map(row => row[1])});
+}
+
+function savingsGoal({goal, initial, rate, years}) {
+  const end = months(years);
+  const logFactor = Math.log1p(rate / 100) / 12;
+  const annuity = logFactor ? Math.expm1(end * logFactor) / Math.expm1(logFactor) : end;
+  const contribution = Math.max(0, (goal - initial * Math.exp(end * logFactor)) / annuity);
+  const output = investment({initial, contribution, rate, years});
+  output.metrics.unshift(moneyMetric('Required monthly deposit', contribution));
+  return output;
+}
+
+function retirement({income, withdrawal, ...inputs}) {
+  const output = investment(inputs);
+  const real = output.metrics[3].value;
+  const target = income / (withdrawal / 100);
+  output.metrics.unshift(moneyMetric('Target in today’s money', target),
+    moneyMetric('Projected annual withdrawals in today’s money', real * withdrawal / 100),
+    moneyMetric('Target shortfall in today’s money', Math.max(0, target - real)));
+  return output;
+}
+
+function debtPayoff({balance, apr, payment, extra}) {
+  const rate = monthly(apr);
+  const monthlyPayment = payment + extra;
+  if (monthlyPayment <= balance * rate) throw new Error('Monthly payments must exceed the first month’s interest.');
+  const rows = [];
+  const initial = balance;
+  let interestTotal = 0;
+  for (let month = 1; balance > 0 && month <= 1200; month++) {
+    const interest = balance * rate;
+    const due = balance + interest;
+    const paid = due - monthlyPayment < 1e-8 ? due : monthlyPayment;
+    balance = Math.max(0, due - paid);
+    interestTotal += interest;
+    rows.push([month, paid, paid - interest, interest, balance]);
+  }
+  if (balance > 0) throw new Error('Payoff exceeds 100 years. Enter a higher monthly payment.');
+  return buildResult([number('Months to payoff', rows.length), moneyMetric('Total interest', interestTotal),
+    moneyMetric('Total repaid', initial + interestTotal)],
+  ['Month', 'Payment', 'Principal', 'Interest', 'Balance'], rows,
+  {label: 'Remaining debt', values: [initial, ...rows.map(row => row[4])]});
+}
+
+function cashFlow({discount, flows}) {
+  const npv = rate => flows.reduceRight((total, cash) => total / (1 + rate) + cash, 0);
+  const changes = flows.filter(Boolean).reduce((state, cash) => ({
+    sign: Math.sign(cash), count: state.count + Number(state.sign !== 0 && state.sign !== Math.sign(cash))
+  }), {sign: 0, count: 0}).count;
+  let irr = null;
+  if (changes === 1) {
+    let lower = -0.999999;
+    let upper = 10000;
+    const sign = Math.sign(npv(lower));
+    if (npv(lower) === 0) irr = lower * 100;
+    else if (npv(upper) === 0) irr = upper * 100;
+    else if (sign !== Math.sign(npv(upper))) {
+      for (let i = 0; i < 100; i++) {
+        const middle = (lower + upper) / 2;
+        if (Math.sign(npv(middle)) === sign) lower = middle;
+        else upper = middle;
+      }
+      irr = (lower + upper) * 50;
+    }
+  }
+  let total = 0;
+  const rows = flows.map((cash, year) => {
+    const present = cash / (1 + discount / 100) ** year;
+    total += present;
+    return [year, cash, present, total];
+  });
+  return buildResult([moneyMetric('Net present value', total), percent('Internal rate of return', irr)],
+    ['Year', 'Cash flow', 'Present value', 'Cumulative present value'], rows,
+    {label: 'Cumulative present value', values: rows.map(row => row[3])});
+}
+
+
+const field = (key, label, value, min, max, unit) => ({key, label, value, min, max, unit});
+const amount = (key, label, value, min = 0) => field(key, label, value, min, 1e12, 'currency');
+const rate = (key, label, value, min = 0) => field(key, label, value, min, 100, '%');
+const years = value => field('years', 'Term', value, 0.08, 100, 'years');
+const apr = value => rate('apr', 'Annual interest rate', value);
+const extra = amount('extra', 'Extra monthly payment', 0);
+const initial = amount('initial', 'Starting balance', 10000);
+const contribution = amount('contribution', 'Monthly contribution', 500);
+const growthRate = rate('rate', 'Effective annual return', 7, -50);
+const inflation = rate('inflation', 'Annual inflation', 2.5, -10);
+
+const calculators = [
+  {id: 'loan', title: 'Loan', group: 'Borrowing', calculate: loan,
+    description: 'Estimate payments and see how extra payments change your payoff date.',
+    note: 'Fixed rate divided by 12, monthly payments, and no origination fees. Extra payments reduce principal immediately. The final payment may be smaller.',
+    fields: [amount('principal', 'Loan amount', 35000, 0.01), apr(6.5), years(5), extra]},
+  {id: 'mortgage', title: 'Mortgage', group: 'Borrowing', calculate: mortgage,
+    description: 'Estimate your monthly housing outlay over a fixed-rate mortgage.',
+    note: 'Uses the annual rate divided by 12. Taxes, insurance and association fees stay constant. Closing costs and separate mortgage insurance are excluded unless you include them in your inputs where applicable.',
+    fields: [amount('price', 'Purchase price', 500000, 0.01), amount('down', 'Down payment', 100000),
+      apr(5), years(25), extra, amount('tax', 'Annual property tax', 3600),
+      amount('insurance', 'Annual insurance', 1200), amount('hoa', 'Monthly association fees', 0)]},
+  {id: 'debt', title: 'Debt payoff', group: 'Borrowing', calculate: debtPayoff,
+    description: 'Find the payoff date for a balance with a fixed monthly payment.',
+    note: 'Uses a fixed annual rate divided by 12. Assumes no new charges, fees or rate changes.',
+    fields: [amount('balance', 'Current balance', 8000, 0.01), apr(19.99),
+      amount('payment', 'Monthly payment', 300), extra]},
+  {id: 'investment', title: 'Investment growth', group: 'Planning', calculate: investment,
+    description: 'Project compound growth and see how inflation affects purchasing power.',
+    note: 'Effective annual return and inflation are converted to monthly rates. Contributions arrive at month end. Returns are constant and exclude tax and fees.',
+    fields: [initial, contribution, growthRate, years(20), inflation]},
+  {id: 'goal', title: 'Savings goal', group: 'Planning', calculate: savingsGoal,
+    description: 'Work out the monthly deposit needed to reach a future balance.',
+    note: 'The goal is a future amount. Deposits arrive at month end. Return is constant and excludes tax and fees.',
+    fields: [amount('goal', 'Target balance', 50000, 0.01), initial, growthRate, years(5)]},
+  {id: 'retirement', title: 'Retirement', group: 'Planning', calculate: retirement,
+    description: 'Compare projected savings with a target based on your desired retirement income.',
+    note: 'Target equals annual income divided by the withdrawal rate. Income and target use today’s purchasing power. Contributions grow once per year. The model assumes constant returns and does not simulate retirement drawdown, taxes or fees.',
+    fields: [initial, contribution, growthRate, {...years(30), label: 'Years until retirement'}, inflation,
+      rate('growth', 'Annual contribution increase', 2, -50), amount('income', 'Target annual income in today’s money', 60000, 0.01),
+      field('withdrawal', 'Initial withdrawal rate', 4, 0.1, 100, '%')]},
+  {id: 'cash-flow', title: 'NPV & IRR', group: 'Analysis', calculate: cashFlow,
+    description: 'Evaluate a series of annual cash flows starting with year zero.',
+    note: 'Enter one amount per line. Year zero is immediate. IRR is shown for a single sign change when the root falls within the supported search range (approximately −100% to 1,000,000%).',
+    fields: [rate('discount', 'Annual discount rate', 8, -50),
+      {key: 'flows', label: 'Annual cash flows', value: '-10000\n3500\n4000\n4500', type: 'flows'}]}
+];
+
+function parseInputs(fields, values) {
+  return Object.fromEntries(fields.map(spec => {
+    const raw = String(values[spec.key] ?? '').trim();
+    if (spec.type === 'flows') {
+      const lines = raw.split(/\r?\n/);
+      if (lines.length < 2 || lines.length > 101 || lines.some(line =>
+        !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(line.trim()) || Math.abs(Number(line)) > 1e12)) {
+        throw new Error('Enter 2 to 101 cash flows, one signed amount per line, without currency symbols or separators.');
+      }
+      return [spec.key, lines.map(Number)];
+    }
+    const value = Number(raw);
+    if (!raw || !Number.isFinite(value) || value < spec.min || value > spec.max ||
+      (spec.key === 'years' && months(value) < 1)) {
+      throw new Error(spec.key === 'years' ? 'Enter a term from 0.08 to 100 years.' :
+        `Enter a value from ${spec.min} to ${spec.max} for ${spec.label.toLowerCase()}.`);
+    }
+    return [spec.key, value];
+  }));
+}
+
+function drawChart(canvas, values) {
+  const {width, height} = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(scale, scale);
+  const pad = 6;
+  const low = Math.min(0, ...values);
+  const high = Math.max(0, ...values);
+  const spread = high - low || 1;
+  const y = value => height - pad - (value - low) / spread * (height - 2 * pad);
+  const points = values.map((value, index) => [
+    pad + (width - 2 * pad) * index / Math.max(1, values.length - 1), y(value)
+  ]);
+  ctx.strokeStyle = '#d9e2dc';
+  for (const level of [low, (low + high) / 2, high]) {
+    ctx.beginPath();
+    ctx.moveTo(pad, y(level));
+    ctx.lineTo(width - pad, y(level));
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  points.forEach(([x, ordinate], index) => index ? ctx.lineTo(x, ordinate) : ctx.moveTo(x, ordinate));
+  ctx.lineTo(points.at(-1)[0], y(0));
+  ctx.lineTo(points[0][0], y(0));
+  ctx.closePath();
+  ctx.fillStyle = '#e5f3ea';
+  ctx.fill();
+  ctx.beginPath();
+  points.forEach(([x, ordinate], index) => index ? ctx.lineTo(x, ordinate) : ctx.moveTo(x, ordinate));
+  ctx.strokeStyle = '#176146';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+}
+
+
+const byId = id => document.getElementById(id);
+const form = byId('calculator');
+const fields = byId('fields');
+const currency = byId('currency');
+const canvas = byId('chart');
+const pageSize = 12;
+const drafts = new Map();
+let current;
+let result;
+let page;
+let money;
+
+function element(tag, content) {
+  const node = document.createElement(tag);
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+
+function renderField(spec, values) {
+  const label = element('label', spec.label);
+  label.className = 'field';
+  const control = element('span');
+  control.className = 'control';
+  const input = element(spec.type === 'flows' ? 'textarea' : 'input');
+  input.name = spec.key;
+  input.value = values[spec.key] ?? spec.value;
+  if (spec.type === 'flows') input.rows = 5;
+  else {
+    input.type = 'number';
+    input.step = 'any';
+    input.inputMode = 'decimal';
+  }
+  control.append(input);
+  if (spec.unit) {
+    const unit = element('span', spec.unit === 'currency' ? currency.value : spec.unit);
+    unit.className = 'unit';
+    if (spec.unit === 'currency') unit.dataset.currency = '';
+    control.append(unit);
+  }
+  label.append(control);
+  return label;
+}
+
+function renderNavigation() {
+  for (const group of new Set(calculators.map(calc => calc.group))) {
+    const section = element('div');
+    const list = element('ul');
+    for (const calc of calculators.filter(item => item.group === group)) {
+      const link = element('a', calc.title);
+      link.href = '#' + calc.id;
+      const item = element('li');
+      item.append(link);
+      list.append(item);
+    }
+    section.append(element('h2', group), list);
+    byId('navigation').append(section);
+  }
+}
+
+function renderSchedule() {
+  const start = page * pageSize;
+  const rows = result.rows.slice(start, start + pageSize);
+  document.querySelector('thead').replaceChildren(element('tr'));
+  document.querySelector('thead tr').append(...result.columns.map(column => {
+    const heading = element('th', column);
+    heading.scope = 'col';
+    return heading;
+  }));
+  document.querySelector('tbody').replaceChildren(...rows.map(row => {
+    const tr = element('tr');
+    tr.append(...row.map((value, index) => element('td', index ? money.format(value) : value)));
+    return tr;
+  }));
+  byId('range').textContent = `${start + 1}–${start + rows.length} of ${result.rows.length}`;
+  byId('previous').disabled = page === 0;
+  byId('next').disabled = start + rows.length === result.rows.length;
+}
+
+function renderResult() {
+  byId('output').hidden = !result;
+  byId('schedule').hidden = !result;
+  if (!result) return;
+  byId('metrics').replaceChildren(...result.metrics.map(metric => {
+    const card = element('div');
+    card.className = 'metric';
+    const value = metric.value === null ? 'Unavailable' : {
+      money: () => money.format(metric.value),
+      percent: () => new Intl.NumberFormat(undefined, {style: 'percent', maximumFractionDigits: 2}).format(metric.value / 100),
+      number: () => new Intl.NumberFormat().format(metric.value)
+    }[metric.format]();
+    card.append(element('dt', metric.label), element('dd', value));
+    return card;
+  }));
+  const {label, values} = result.series;
+  byId('chart-title').textContent = label;
+  byId('chart-labels').replaceChildren(element('span', 'Start ' + money.format(values[0])),
+    element('span', 'End ' + money.format(values.at(-1))));
+  drawChart(canvas, values);
+  renderSchedule();
+}
+
+function calculate(announce = false) {
+  const values = Object.fromEntries(new FormData(form));
+  drafts.set(current.id, values);
+  const error = byId('error');
+  error.hidden = true;
+  byId('status').textContent = '';
+  page = 0;
+  try {
+    result = current.calculate(parseInputs(current.fields, values));
+  } catch (problem) {
+    result = null;
+    error.textContent = problem.message;
+    error.hidden = false;
+  }
+  if (result && announce) byId('status').textContent = 'Results updated.';
+  renderResult();
+}
+
+function navigate() {
+  const previous = current;
+  current = calculators.find(calc => '#' + calc.id === location.hash) ?? calculators[0];
+  byId('title').textContent = current.title;
+  byId('group').textContent = current.group;
+  byId('description').textContent = current.description;
+  byId('note').textContent = current.note;
+  fields.replaceChildren(...current.fields.map(spec => renderField(spec, drafts.get(current.id) ?? {})));
+  document.querySelectorAll('nav a').forEach(link => {
+    if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  calculate();
+  if (previous) byId('main').focus();
+}
+
+function setCurrency() {
+  money = new Intl.NumberFormat(undefined, {style: 'currency', currency: currency.value});
+  document.querySelectorAll('[data-currency]').forEach(node => node.textContent = currency.value);
+  renderResult();
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  calculate(true);
+});
+form.addEventListener('input', () => {
+  drafts.set(current.id, Object.fromEntries(new FormData(form)));
+  if (result) byId('status').textContent = 'Inputs changed. Calculate to update the results.';
+});
+byId('reset').addEventListener('click', () => {
+  current.fields.forEach(spec => form.elements.namedItem(spec.key).value = spec.value);
+  calculate(true);
+});
+byId('previous').addEventListener('click', () => { page--; renderSchedule(); });
+byId('next').addEventListener('click', () => { page++; renderSchedule(); });
+byId('export').addEventListener('click', () => {
+  const headers = result.columns.map((label, index) => index ? label + ' (' + currency.value + ')' : label);
+  const data = [headers, ...result.rows].map(row => row.join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([data], {type: 'text/csv;charset=utf-8'}));
+  const link = element('a');
+  link.href = url;
+  link.download = current.id + '-schedule.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+currency.addEventListener('change', setCurrency);
+document.querySelector('.skip').addEventListener('click', event => {
+  event.preventDefault();
+  byId('main').focus();
+  byId('main').scrollIntoView();
+});
+window.addEventListener('hashchange', navigate);
+new ResizeObserver(() => { if (result) drawChart(canvas, result.series.values); }).observe(canvas);
+renderNavigation();
+setCurrency();
+navigate();
+</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to calculator</a>
+  <header class="top"><div class="shell top-inner">
+    <a class="brand" href="#loan"><span aria-hidden="true">▥</span> Ledger</a>
+    <label class="currency">Display currency
+      <select id="currency"><option>USD</option><option>CAD</option><option>EUR</option><option>GBP</option><option>AUD</option><option>JPY</option></select>
+    </label>
+  </div></header>
+  <div class="shell layout">
+    <nav id="navigation" aria-label="Calculators"></nav>
+    <main id="main" tabindex="-1">
+      <noscript>This calculator requires JavaScript.</noscript>
+      <header class="intro"><p id="group"></p><h1 id="title">Financial calculators</h1><p id="description"></p></header>
+      <div class="workspace">
+        <section class="card inputs" aria-labelledby="inputs-heading">
+          <h2 id="inputs-heading">Inputs</h2>
+          <form id="calculator" novalidate>
+            <div id="fields"></div>
+            <p id="error" role="alert" hidden></p>
+            <div class="actions"><button class="primary" type="submit">Calculate</button><button id="reset" type="button">Reset</button></div>
+          </form>
+          <details><summary>Calculation assumptions</summary><p id="note"></p></details>
+        </section>
+        <section class="card results" aria-labelledby="results-heading">
+          <h2 id="results-heading">Results</h2>
+          <p id="status" role="status"></p>
+          <div id="output" hidden>
+            <dl id="metrics"></dl>
+            <figure><figcaption id="chart-title"></figcaption><canvas id="chart" aria-hidden="true"></canvas><div id="chart-labels"></div></figure>
+          </div>
+        </section>
+      </div>
+      <section class="card schedule" id="schedule" aria-labelledby="schedule-heading" hidden>
+        <header><h2 id="schedule-heading">Schedule</h2><button id="export" type="button">Download CSV</button></header>
+        <div class="scroll" tabindex="0" role="region" aria-label="Schedule table"><table><thead></thead><tbody></tbody></table></div>
+        <div class="pagination"><button id="previous" type="button">Previous</button><span id="range" aria-live="polite"></span><button id="next" type="button">Next</button></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

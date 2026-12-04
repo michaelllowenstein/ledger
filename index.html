@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142b24">
+  <title>Ledger · Financial calculators</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to calculator</a>
+  <header class="top"><div class="shell top-inner">
+    <a class="brand" href="#loan"><span aria-hidden="true">▥</span> Ledger</a>
+    <label class="currency">Display currency
+      <select id="currency"><option>USD</option><option>CAD</option><option>EUR</option><option>GBP</option><option>AUD</option><option>JPY</option></select>
+    </label>
+  </div></header>
+  <div class="shell layout">
+    <nav id="navigation" aria-label="Calculators"></nav>
+    <main id="main" tabindex="-1">
+      <noscript>This calculator requires JavaScript.</noscript>
+      <header class="intro"><p id="group"></p><h1 id="title">Financial calculators</h1><p id="description"></p></header>
+      <div class="workspace">
+        <section class="card inputs" aria-labelledby="inputs-heading">
+          <h2 id="inputs-heading">Inputs</h2>
+          <form id="calculator" novalidate>
+            <div id="fields"></div>
+            <p id="error" role="alert" hidden></p>
+            <div class="actions"><button class="primary" type="submit">Calculate</button><button id="reset" type="button">Reset</button></div>
+          </form>
+          <details><summary>Calculation assumptions</summary><p id="note"></p></details>
+        </section>
+        <section class="card results" aria-labelledby="results-heading">
+          <h2 id="results-heading">Results</h2>
+          <p id="status" role="status"></p>
+          <div id="output" hidden>
+            <dl id="metrics"></dl>
+            <figure><figcaption id="chart-title"></figcaption><canvas id="chart" aria-hidden="true"></canvas><div id="chart-labels"></div></figure>
+          </div>
+        </section>
+      </div>
+      <section class="card schedule" id="schedule" aria-labelledby="schedule-heading" hidden>
+        <header><h2 id="schedule-heading">Schedule</h2><button id="export" type="button">Download CSV</button></header>
+        <div class="scroll" tabindex="0" role="region" aria-label="Schedule table"><table><thead></thead><tbody></tbody></table></div>
+        <div class="pagination"><button id="previous" type="button">Previous</button><span id="range" aria-live="polite"></span><button id="next" type="button">Next</button></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
